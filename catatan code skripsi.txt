@@ -1,0 +1,1705 @@
+anda adalah dosen yang sudah memiliki pengalaman 10 tahun dalam membuat model machine learning terutama computer vision. bantu saya dalam membuat model machine learning mendeteksi jeruk segar atau busuk berdasarkan gambar
+
+saya memiliki judul skripsi
+
+PENERAPAN TRANSFER LEARNING MENGGUNAKAN RESNET50 UNTUK MEMPREDIKSI KONDISI JERUK BUSUK ATAU SEGAR BERDASARKAN GAMBAR DIGITAL 
+
+tolong perpanjang kalimat ini menjadi paragraph tanpa menambah referensi lagi jangan terlalu panjang maksimal 4 kalimat saja
+
+Menurut WHO (World Health Organization) buah jeruk dapat memberikan perlindungan terhadap penyakit kardiovaskular dengan mengurangi kadar homosistein  
+
+Alur dari arsitektur CNN pada penelitian penulis dimulai dari input yang akan menyimpan nilai piksel dari gambar. 
+
+apa aja yang terdapat dalam arsitektur RESNET50
+
+Test Loss: 0.6352
+Test Accuracy: 0.6906
+1. the input layer will hold the pixel values
+of the image.
+2. The convolutional layer will determine the output of neurons of which are
+connected to local regions of the input through the calculation of the scalar
+product between their weights and the region connected to the input volume. The rectified linear unit (commonly shortened to ReLu) aims to apply an ’elementwise’ activation function such as sigmoid to the output of the
+activation produced by the previous layer.
+3. The pooling layer will then simply perform downsampling along the spatial dimensionality of the given input, further reducing the number of parameters within that activation.
+4. The fully-connected layers will then perform the same duties found in
+standard ANNs and attempt to produce class scores from the activations,
+to be used for classification. It is also suggested that ReLu may be used
+between these layers, as to improve performance
+
+buatkan saya code model machine learning untuk skripsi saya menggunakan google colab
+
+dengan dataset path
+
+folder test path
+/content/drive/MyDrive/dataset_skripsi/combined dataset/test/combined test dataset
+
+folder train path
+/content/drive/MyDrive/dataset_skripsi/combined dataset/train/combined train dataset
+
+folder validation path
+/content/drive/MyDrive/dataset_skripsi/combined dataset/validation/validation
+
+untuk setiap folder dataset yang ada berisi 2 folder yaitu fresh orange yang berisi gambar jeruk segar dan rotten orange yang berisi gambar jeruk busuk 
+
+lakukan juga augmentasi data flipping yang membalik gambar secara horizontal atau vertical dan lakukan rotation juga yang merotasi gambar ke sudut tertentu
+
+buatkan lapisan SoftMax dropout dan sigmoid dropout untuk setiap perbandingan hyperparameter yang ada
+
+dalam model ini buatkan juga 27 looping yang membandingkan hyperparameter
+
+Learning rate: 0.001, 0.0001, 0.00001
+Batch size : 16, 32, 64
+Optimizer : Adam, SDG, RMSprop
+Jumlah Epoch : 10, 20, 50 
+
+jadi akan ada 54 model yang dihasilkan yaitu 27 looping hyperparameter yang berbeda menggunakan lapisan SoftMax dropout dan 27 looping hyperparameter yang berbeda menggunakan lapisan sigmoid dropout
+
+lalu lakukan evaluasi model untuk 54 model yang ada dengan confusion matrix, accuracy, precision, recall, f1-score dan loss function
+
+anda adalah dosen yang sudah memiliki pengalaman 10 tahun dalam membuat model machine learning terutama computer vision. bantu saya dalam membuat model machine learning mendeteksi jeruk segar atau busuk berdasarkan gambar
+
+
+anda adalah dosen yang sudah memiliki pengalaman 10 tahun dalam membuat model machine learning terutama computer vision. bantu saya dalam membuat model machine learning mendeteksi jeruk segar atau busuk berdasarkan gambar
+
+saya memiliki judul skripsi
+
+PENERAPAN TRANSFER LEARNING MENGGUNAKAN RESNET50 UNTUK MEMPREDIKSI KONDISI JERUK BUSUK ATAU SEGAR BERDASARKAN GAMBAR DIGITAL
+
+
+
+Sarwar, M. H., Sarwar, M. F., Khalid, M. T., Sarwar, M. (2015). Effects of Eating the Balance Food and Diet to Protect Human Health and prevent Diseases. America: American Institute of Science
+Halaman 101
+
+ Pathak, R., Makwana, H. (2021). Classification of Fruits Using Convolutional Neural Network and Transfer Learning Models. Journal of Management Information and Decision Sciences 
+Halaman 2
+
+Wajid, A., Singh, N. K., Junjun, P., Mughal, M. A. (2018). Recognition of Ripe, Unripe and Scaled Condition of
+Orange Citrus Based on Decision Tree Classification Halaman 1
+
+Strano, M. C., Altieri, G., Allegra, M., Renzo, G. C. D., Paterna, G., Matera, A., Genovese, F. (2022). Postharvest Technologies of Fresh Citrus Fruit: Advances and Recent Developments for the Loss Reduction during Handling and Storage
+Halaman 1 paragraph 2
+
+Aksoy, S., Demircioglu, P., Bogrekci, I. (2024). Evaluating pretrained CNNs for distinguishing fresh vs rotten fruits and vegetables
+Halaman 365 paragraph 4
+
+Göksu, T., Kaya, Z., Sahmoud, S. (2023). Classification of Fruit Images as Fresh and Rotten Using Convolutional Neural Networks
+halaman 299 paragraph 10
+
+Amin, U., Shahzad, M. I., Shahzad, A., Shahzad, M., Khan, U., Mahmood, Z. (2023). Automatic Fruits Freshness Classification Using CNN and Transfer Learning
+halaman 15 paragraph 2
+
+Patel, H., Prajapati, R., Patel, M. (2019). Detection of Quality in Orange Fruit Image using SVM Classifier 
+halaman 1 paragraph 2
+
+Owolabi, D., Onobhayedo, P.(2024). A Comparative Study of Supervised Machine Learning for Effective Bots Accounts Detection on Kaggle
+halaman 1 paragraph 1
+
+Oliveira, E. (2019). Artificial Intelligence: An Overview
+halaman 3 paragraph 2
+
+Mahesh, B. (2020). Machine learning algorithms-a review halaman 1 paragraph 3
+
+# Evaluasi model pada test_generator
+print("\n--- Evaluasi Model pada Data Uji ---")
+# Menghitung langkah yang diperlukan untuk evaluasi dengan batch_size penuh
+# Jika sample_size tidak habis dibagi batch_size, steps_per_epoch akan membulatkan ke bawah,
+# jadi tambahkan 1 jika ada sisa
+test_steps = np.ceil(test_generator.samples / batch_size) 
+loss, accuracy = model.evaluate(test_generator, steps=test_steps, verbose=0)
+print(f'Test Loss: {loss:.4f}')
+print(f'Test Accuracy: {accuracy:.4f}')
+
+# Prediksi dan Confusion Matrix
+# Pastikan y_pred_prob memiliki jumlah sampel yang sama dengan y_true
+y_pred_prob = model.predict(test_generator, steps=test_steps, verbose=0)
+y_pred = np.round(y_pred_prob).flatten() # Pembulatan untuk mendapatkan kelas biner
+y_true = test_generator.labels # Label sebenarnya dari test_generator
+
+# Pastikan y_pred dan y_true memiliki panjang yang sama
+# Ini penting jika test_generator.samples tidak habis dibagi batch_size,
+# karena model.predict mungkin menghasilkan output lebih sedikit dari yang diharapkan
+if len(y_pred) > len(y_true):
+    y_pred = y_pred[:len(y_true)]
+elif len(y_true) > len(y_pred):
+    y_true = y_true[:len(y_pred)] # Ini jarang terjadi, tapi sebagai jaga-jaga
+
+cm = confusion_matrix(y_true, y_pred)
+print("\nConfusion Matrix:")
+print(cm)
+
+# Classification Report
+# Mendapatkan nama kelas dari generator
+class_names = list(train_generator.class_indices.keys())
+report = classification_report(y_true, y_pred, target_names=class_names)
+print("\nClassification Report:")
+print(report)
+
+skripsi 1
+
+kromosom
+ai artificial intelligence
+	berpikir seperti manusia
+	berpikir secara rasional
+	bertindak seperti manusia
+	bertindak secara rasional
+
+	natural language processing
+	speech recognition
+	computer vision
+machine learning
+	supervised learning
+	unsupervised learning
+	semi-supervised learning
+	reinforcement learning
+	multi-task learning
+	ensemble learning
+	neural network
+	instance based learning
+deep learning
+	deep supervised learning
+	deep semi-supervised learning
+	deep unsupervised learning
+	deep reinforcement learning
+artificial neural networks
+	layer input
+	hidden layers
+	output layer
+convolutional neural network
+	(table contoh artitektur CNN
+		resnet
+		densenet
+		hrnetv2
+transfer learning
+optimizer learning rate untuk setiap hyperparameter
+google colab
+pyhton
+evaluation metrics
+	precision
+	recall
+	f1 score
+
+skripsi 2
+
+deep learning
+	Artificial neural network(ANN)
+	Deep neural network(DNN)
+
+Convolutional neural network(CNN)
+	convolutional layer
+	zero padding
+	pooling layer
+	rectified linear unit layer(ReLU)
+	sigmoid
+	backpropagation
+data augmentation
+	audio data augmentation
+	text data augmentation
+	image augmentation
+
+pada penelitian ini penulis melakukan data augmentation
+	image manipulation = rescaling, cropping, rotation, flipping, zoom 
+
+adam optimizer
+resnet50
+confusion matrix
+	accuracy
+	precision
+	recall
+	f1 score
+python
+tensorflow
+dropout
+transfer learning
+	model yang dilatih di imagenet
+
+skripsi 3
+
+machine learning
+	supervised learning
+	unsupervised learning
+	semi-supervised learning
+	reinforcement learning
+deep learning
+artificial neural network(ANN)
+convolutional neural network(CNN)
+convolution layer
+pooling layer
+upsampling layer
+Rectified Linear Unit(ReLU)
+sigmoid
+adam optimizer
+standar deviasi
+python
+	pandas
+	numpy
+	matplotlib
+	seaborn
+	tensorflow
+	keras
+	scikiy learn
+	OpenCV
+	os
+	kaggle
+
+
+jeruk
+Kaggle
+ai artificial intelligence
+machine learning
+deep learning
+convolutional neural networks
+transfer learning
+imagenet
+resnet50
+visual studio code
+python
+	os
+	tensorflow
+	pandas
+	numpy
+	matplotlib
+	seaborn
+	keras
+	scikit learn
+	random
+data augmentation
+	rescale
+	rotation
+	width
+	height
+	shear
+	zoom
+	horizontal flip
+	vertical flip
+	fill
+	brightness
+	channel shift range
+sigmoid
+adam optimizer
+dense
+relu
+dropout
+flatten
+evaluation metrics = 
+	precision
+	recall
+	f1 score
+confusion matrix
+
+
+All original input images were scaled from 0 to 255, so we 
+
+rescaled these images and normalised pixels values to a range from 0 to 1. This enables the input images to be used for various classification algorithms.
+
+Vertical Flip: vertical_fip=True randomly fips the image vertically (upside down). Tis assumes that
+the object classifcation is not afected by vertical orientation
+
+When you rotate an image, some pixels will move outside of the image, leaving an empty region that needs to be filled in. The default value for the fill mode option is “nearest,” which simply replaces the empty region with the closest pixel values.
+
+Randomly adjusts image brightness within the range [0.8, 1.2] for robustness to varying lighting
+
+Randomly alters color channels of images by up to 20% to handle color differences
+
+Tentu, dengan senang hati. Pertanyaan Anda sangat tepat. Memahami dan mampu memvisualisasikan arsitektur adalah inti dari penulisan skripsi computer vision yang baik.
+
+Berdasarkan alur kode yang Anda berikan, kita akan membedahnya menjadi dua bagian: arsitektur umum CNN sebagai konsep dasar, dan arsitektur spesifik ResNet50 yang Anda implementasikan melalui transfer learning.
+
+-----
+
+## 1\. Arsitektur Umum CNN (Convolutional Neural Network)
+
+Sebelum membahas ResNet50, penting untuk memahami fondasinya. CNN adalah jenis jaringan saraf yang dirancang khusus untuk memproses data gambar. Keunggulannya adalah kemampuannya untuk mempelajari fitur secara bertingkat (hirarkis).
+
+Bayangkan proses ini seperti mata dan otak manusia:
+
+1.  Mata pertama kali mendeteksi fitur sederhana seperti **garis, sudut, dan warna**.
+2.  Otak kemudian menggabungkan fitur-fitur ini untuk mengenali pola yang lebih kompleks seperti **tekstur kulit jeruk atau bentuk bulat**.
+3.  Akhirnya, semua informasi ini dirangkai untuk membuat kesimpulan: **"ini adalah jeruk segar"** atau **"ini adalah jeruk busuk"**.
+
+Arsitektur umum CNN biasanya terdiri dari blok-blok berikut:
+
+1.  **Input Layer**: Menerima gambar mentah sebagai masukan. Dalam kasus Anda, ini adalah gambar jeruk dengan ukuran `224x224` piksel dan 3 channel warna (RGB).
+2.  **Blok Konvolusi (Feature Extraction)**:
+      * **Convolutional Layer**: Lapisan ini menggunakan "filter" atau "kernel" untuk memindai gambar dan mendeteksi fitur-fitur spesifik (garis, tekstur, dll.).
+      * **Activation Function (ReLU)**: Setelah konvolusi, fungsi aktivasi seperti ReLU diterapkan untuk menambahkan non-linearitas, yang memungkinkan model mempelajari pola yang lebih kompleks.
+      * **Pooling Layer**: Lapisan ini melakukan *down-sampling* (misalnya, mengambil nilai piksel maksimum dari sebuah area) untuk mengurangi ukuran peta fitur. Ini membuat komputasi lebih efisien dan model lebih toleran terhadap pergeseran kecil pada posisi fitur.
+3.  **Blok Klasifikasi (Classification)**:
+      * **Flatten Layer**: Setelah fitur-fitur penting diekstrak, peta fitur yang masih dalam bentuk 2D "diratakan" menjadi vektor 1D. Ini adalah jembatan antara blok konvolusi dan blok klasifikasi.
+      * **Fully Connected Layer (Dense)**: Ini adalah lapisan jaringan saraf biasa yang menerima input dari lapisan Flatten. Lapisan ini berfungsi untuk menginterpretasikan fitur-fitur yang telah diekstrak dan membuat keputusan akhir.
+      * **Output Layer**: Lapisan terakhir yang menghasilkan prediksi. Untuk klasifikasi biner seperti kasus Anda, lapisan ini biasanya memiliki satu neuron dengan fungsi aktivasi **Sigmoid** untuk menghasilkan probabilitas.
+
+**Alur Sederhana:**
+`[Gambar Input] -> [Konvolusi + ReLU] -> [Pooling] -> ... -> [Flatten] -> [Dense] -> [Output (Prediksi)]`
+
+-----
+
+## 2\. Arsitektur ResNet50 Anda (Sesuai Kode)
+
+Sekarang, mari kita gambarkan arsitektur yang **benar-benar Anda bangun** dalam kode `Skripsi1.ipynb`. Anda tidak membangun CNN dari nol, melainkan menerapkan **Transfer Learning**. Ini berarti Anda "meminjam" pengetahuan dari model yang sudah sangat ahli (ResNet50) dan menyesuaikannya untuk tugas spesifik Anda.
+
+Arsitektur Anda secara efektif terbagi menjadi dua bagian utama: **Pengekstrak Fitur** (bagian yang dipinjam) dan **Kepala Klasifikasi** (bagian yang Anda buat sendiri).
+
+### Bagian 1: Pengekstrak Fitur (Feature Extractor) - ResNet50 Beku
+
+Ini adalah `base_model` dalam kode Anda.
+
+  * **Model Dasar**: Anda memuat **ResNet50**, sebuah arsitektur CNN yang sangat dalam (50 lapisan) dengan inovasi *skip connection*.
+  * **Bobot Pra-terlatih**: Anda menggunakan bobot dari `imagenet`. Ini artinya model ini sudah sangat ahli dalam mengenali ribuan jenis objek dan fitur visual umum dari jutaan gambar.
+  * **Tanpa Kepala Asli**: Anda membuang lapisan klasifikasi asli dari ResNet50 dengan `include_top=False` karena lapisan tersebut dirancang untuk 1000 kelas di ImageNet, bukan 2 kelas Anda (segar/busuk).
+  * **Dibekukan (Frozen)**: Anda mengatur `layer.trainable = False` untuk semua lapisan di `base_model`. Ini sangat penting. Artinya, pengetahuan yang sudah ada di dalam ResNet50 tidak akan diubah selama proses pelatihan awal. Bagian ini hanya bertugas untuk melihat gambar jeruk dan mengekstrak fitur-fitur relevan (tekstur, warna, bentuk).
+  * **Input**: Menerima gambar jeruk Anda dengan ukuran `(224, 224, 3)`.
+  * **Output**: Menghasilkan "peta fitur" (feature map) berdimensi tinggi yang merangkum semua informasi visual penting dari gambar input.
+
+### Bagian 2: Kepala Klasifikasi (Classification Head) - Lapisan Kustom Anda
+
+Ini adalah lapisan-lapisan baru yang Anda tambahkan di atas `base_model` untuk membuat keputusan akhir.
+
+1.  **Flatten Layer**: Menerima output peta fitur dari `base_model` dan meratakannya menjadi sebuah vektor panjang (1D).
+
+2.  **Dense Layer (Hidden Layer)**: Sebuah lapisan terhubung penuh dengan **256 neuron** dan aktivasi **ReLU**. Lapisan ini adalah "otak" baru yang Anda latih. Tugasnya adalah belajar bagaimana cara menginterpretasikan fitur dari ResNet50 untuk secara spesifik membedakan jeruk segar dan busuk.
+
+3.  **Dropout Layer**: Dengan laju `0.5`, lapisan ini secara acak menonaktifkan 50% neuron dari lapisan Dense sebelumnya selama pelatihan. Ini adalah teknik regularisasi yang sangat efektif untuk **mencegah overfitting**, memaksa model untuk tidak terlalu bergantung pada beberapa neuron saja.
+
+4.  **Output Layer (Dense)**: Lapisan akhir dengan **1 neuron** dan aktivasi **Sigmoid** (`output_activation`). Neuron tunggal ini akan mengeluarkan nilai probabilitas antara 0 dan 1, yang merepresentasikan keyakinan model bahwa jeruk tersebut "segar" (atau "busuk", tergantung bagaimana label dikodekan).
+
+**Alur Arsitektur Sesuai Kode Anda:**
+`[Gambar Jeruk 224x224x3] -> [Base Model: ResNet50 Beku] -> [Output Peta Fitur] -> [Flatten] -> [Dense(256, ReLU)] -> [Dropout(0.5)] -> [Dense(1, Sigmoid)]`
+
+flatten layer, dense layer dengan ReLU activation, dropout layer dan output layer dengan dense layer dan sigmoid activation. 
+
+Semoga visualisasi dan penjelasan ini membantu Anda dalam memahami dan menjelaskan arsitektur model dalam skripsi Anda.
+
+membuang lapisan teratas (lapisan klasifikasi asli) dari ResNet50. Lapisan asli tersebut dirancang untuk mengklasifikasikan 1000 kategori di ImageNet (seperti kucing, anjing, mobil). Karena tugas Anda hanya 2 kategori (segar/busuk), lapisan ini tidak relevan dan harus diganti.
+kemudian dibekukan 
+Anda menginstruksikan model untuk tidak mengubah bobot dari seluruh lapisan base_model (ResNet50) selama proses training awal.
+Mengapa dibekukan? Karena bobot dari ImageNet sudah sangat baik dalam mengekstraksi fitur-fitur umum (seperti tepi, tekstur, bentuk). Anda ingin mempertahankan pengetahuan ini dan mencegahnya "rusak" oleh training pada dataset jeruk Anda yang relatif lebih kecil. Anda hanya akan melatih lapisan baru yang Anda tambahkan.
+
+
+Setelah melakukan augmentasi pada dataset, penulis akan melatih dataset jeruk segar dan busuk menggunakan model arsitektur CNN yang dipanggil menggunakan API Keras. Model arsitektur yang digunakan dalam penelitian ini adalah Residual Network 50 atau ResNet50. Arsitektur ResNet50 ini sebelumnya sudah dilatih menggunakan dataset ImageNet yang memiliki lebih dari 15 juta gambar beresolusi tinggi berlabel yang termasuk dalam sekitar 22.000 kategori. 
+
+Kemudian dilakukan transfer learning dengan cara membuang lapisan teratas (lapisan klasifikasi asli) dari ResNet50. Lapisan asli tersebut dirancang untuk mengklasifikasikan 1000 kategori di ImageNet (seperti kucing, anjing, mobil). Lapisan tersebut dibuang agar model bisa fokus mengklasifikasikan 2 kategori saja yaitu segar dan busuk. Setelah dibuang lapisan yang tersisa dibekukan, alasan dibekukan karena bobot dari ImageNet sudah sangat baik dalam mengekstraksi fitur-fitur umum (seperti tepi, tekstur, bentuk). Penulis ingin mempertahankan fitur-fitur ini dan mencegahnya rusak oleh training yang menggunkan dataset jeruk yang relatif lebih kecil. Kemudian penulis menambahkan flatten layer, dense layer dengan ReLU activation, dropout layer dan output layer dengan dense layer dan sigmoid activation. 
+
+Flatten layer berfungsi untuk menerima output peta fitur dari  model dan meratakannya menjadi sebuah vektor panjang (1D).
+
+ Dense layer dengan ReLU activation berfungsi untuk belajar bagaimana cara menginterpretasikan fitur dari ResNet50 untuk secara spesifik membedakan jeruk segar dan busuk. 
+
+Dropout layer berfungsi untuk secara acak menonaktifkan sebagian neuron dari lapisan Dense sebelumnya selama pelatihan. Ini adalah teknik regularisasi yang sangat efektif untuk mencegah overfitting, memaksa model untuk tidak terlalu bergantung pada beberapa neuron saja. 
+
+Kemudian lapisan akhir pada output layer adalah dense dan sigmoid activation yang berfungsi untuk mengeluarkan nilai probabilitas antara 0 dan 1, yang merepresentasikan keyakinan model bahwa jeruk tersebut segar atau busuk.
+
+since it is generally
+easier for the reader to interpret and also allows comparison
+between data sets
+
+confusion matrix
+precision
+recall
+f1-score
+
+Selamat siang Pak, boleh di cek ya pak untuk revisi bab 3 dan beberapa revisi kecil pada bab 1 & 2 dari feedback bapak yang terakhir bapa berikan pada tanggal 20 juni kemarin. 
+
+Kira-kira bisa bimbingan tidak pak di masa libur semester ini pak? Saya masih di Jakarta juga pak jadi bisa onsite atau online sesuai ketersediaan Waktu dan tempat bapak. 
+
+Kita baru bimbingan 2 kali pak dan perlu 4 bimbingan lagi pak untuk memenuhi minimal bimbingan skripsi
+
+
+Selamat siang pak, maaf mengganggu bapak,
+saya ingin menginformasikan bahwa saya telah menyelesaikan revisi Bab 3 serta beberapa perbaikan pada Bab 1 dan 2. Revisi ini saya kerjakan sesuai dengan arahan yang Bapak berikan pada tanggal 20 Juni lalu.
+
+saya ingin menanyakan ketersediaan waktu Bapak untuk sesi bimbingan selanjutnya. Mengingat saat ini masa libur semester, saya bersedia menyesuaikan jadwal dengan waktu luang Bapak. Saya masih berada di Jakarta dan siap untuk bimbingan secara onsite maupun online.
+
+saya juga ingin memberitahukan bahwa kita baru bimbingan 2 kali pak dan masih perlu bimbingan 4 kali lagi. Untuk memenuhi bimbingan minimal 6 kali
+
+673
+
+135
+
+808
+538
+
+Arsitektur ResNet-50 dibangun dalam dua tahap yaitu feature learning dan multiclass classification. Pertama, gambar digunakan sebagai input untuk tahap feature learning. Kemudian dilakukan proses operasi convolution dengan menggunakan kernel berukuran 7x7 stride 2 dan jumlah filter sebanyak 64. Setelah itu, hasil feature map dari convolution layer dinormalisasi menggunakan batch normalization. Feature map yang telah dinormalisasi digunakan sebagai input untuk fungsi aktivasi ReLU. ReLU digunakan untuk mengatasi kompleksitas dan kecepatan pada saat proses training. Selanjutnya, proses dimension reduction menggunakan max polling 3x3 dan stride 2. Hasil dari max poll akan digunakan sebagai input untuk convolution block pertama dengan menggunakan jumlah filter yaitu 64, 64, dan 256. Convolution block terdiri dari convolution layer dengan kernel berukuran 1x1, batch normalization, convolution layer dengan kernel berukuran 3x3, dan ReLU. Disamping itu, proses penggabungan feature map juga terjadi dengan menggunakan operasi add. Hasil dari convolution block pertama kemudian dijadikan input untuk proses identity block dengan menggunakan jumlah filter yaitu 64, 64, dan 256. Identity block terdiri dari convolution layer dengan kernel 1x1, batch normalization, convolution layer dengan kernel 3x3, dan ReLU tanpa proses penggabungan feature map. Untuk convolution block kedua sampai keempat, dilakukan proses yang sama seperti convolution block pertama dengan menggunakan jumlah filter sesuai Gambar 2.1. Pada identity block kedua sampai keempat, dilakukan proses yang sama seperti pada identity block pertama, hanya jumlah filternya saja yang berbeda. Feature map dari proses feature learning ini dijadikan input untuk tahap multiclass classification. Tahap ini terdiri dari global average pooling, density layer dan sigmoid activation function. Setelah model ResNet-50 terbentuk, dilanjutkan dengan training dan testing dengan menggunakan arsitektur (Kesuma & Rudiansyah, 2023).
+
+Convolutional Neural Networks (CNN) adalah salah satu pendekatan deep learning yang paling terkenal. Pendekatan ini terbukti sangat efektif dan juga paling umum digunakan dalam berbagai aplikasi computer vision. Secara umum, CNN terdiri dari tiga neural layers utama, yaitu convolutional layers, pooling layers, dan fully connected layers. Ada dua tahap untuk melatih network yaitu forward stage dan backward stage. Pertama, tujuan utama forward stage adalah untuk merepresentasikan input image dengan current parameter (weight dan bias) di setiap layer. Kemudian, prediction output digunakan untuk menghitung loss cost dengan truth label dasar. Kedua, berdasarkan loss cost, backward stage menghitung gradien setiap parameter. Semua parameter diperbarui berdasarkan gradien, dan dipersiapkan untuk perhitungan next forward. Setelah iterasi forward stage dan backward stage yang cukup, network learning dapat dihentikan (Guo et al., 2016).
+
+Penulis akan mengklasifikasikan gambar jeruk apakah gambar jeruk tersebut jeruk segar atau busuk sehingga ketika memberikan input suatu gambar jeruk, model deep learning yang sudah dikembangkan dapat mendeteksi dan mengenali gambar jeruk tersebut apakah masih segar atau sudah busuk. 
+
+Penelitian ini akan menerapkan metode Convolutional Neural Network (CNN) dengan memanfaatkan arsitektur model ResNet-50 yang tersedia melalui API Keras. Untuk mengatasi keterbatasan data dan meningkatkan performa model, teknik transfer learning melalui dataset imageNet. Selanjutnya, model akan dioptimalkan lebih lanjut melalui data augmentation untuk menghasilkan model deep learning yang mampu mendeteksi kondisi jeruk (segar atau busuk) dari gambar digital secara akurat. Kemudian model akan dievaluasi menggunakan metode loss matrix, accuracy matrix, confusion matrix, lalu classification report yang berisi(precision, recall, f1-score dan support). Hasil evaluasi ini digunakan untuk menentukan seberapa baik model dalam melakukan prediksi pada gambar jeruk digital.
+
+
+The standard binary cross-entropy loss function is given
+by:
+
+where
+M number of training examples
+ym target label for training example m
+xm input for training example m
+hθ model with neural network weights θ
+
+The first term, ym × log (hθ (xm)), disincentivizes probabilistic false negatives during training. For example, suppose
+a training example has target 1, the output of the machine
+learning model is 0.6. We say that there is a probabilistic false
+negative of 40%. In other words, from a Bayesian perspective,
+the model has 40% confidence in the wrong result. Or from
+a Frequentist perspective, the model will be wrong 40% of
+the time. The loss function penalizes this 40% by returning
+the value -log(0.6) = 0.22. In the perfect case, if the binary
+classifier outputs 1, then it is completely accurate for the
+training example and the loss is -log(1) = 0. The same
+logic applies for the second term and probabilistic false
+positives.
+
+apa arti nilai dari precision, nilai precision yang bagus berapa untuk klasifikasi jeruk dan arti precision untuk klasifikasi jeruk. 
+
+Optimizer = Adam 
+learning rate = 0.0001
+batch size = 64
+epochs = 75
+
+Proses data training pada model 1 memakan waktu rata-rata di 70 detik per epoch. Pada grafik loss dan accuracy pada gambar, belum ditemukan ada indikasi adanya overfitting setelah melakukan data training sebanyak 75 epoch. Melalui proses evaluasi model, penulis mendapatkan nilai akurasi model 1 sebesar 79.31% dengan loss sebesar 0.4511. Hasil evaluasi dari model 1 kemudian divisualisaikan menggunakan confusion matrix.
+
+Melalui hasil confusion matrix, fresh oranges mendapat prediksi benar sebanyak 13 kali dan prediksi rotten oranges mendapat prediksi benar sebanyak 10 kali.
+
+precision 
+
+dari hasil prediksi segar mesin, berapa banyak dari hasil prediksi tersebut benar-benar berlabel segar
+
+recall 
+
+membandingkan hasil prediksi segar mesin dengan total jeruk yang berlabel segar
+
+f1 score bagus berarti precision dan recall juga bagus
+
+support
+accuracy
+fresh recall
+fresh pres
+rotten recall
+rotten pres
+f1 score fresh rotten
+
+macro pres recall f1 score
+weight pres recall f1 score
+
+mengapa output gambar prediksinya hanya fresh orange tidak ada rotten orange
+
+padahal isi dari folder combined test dataset dan test fresh and rotten terdapat folder fresh orange dan folder rotten orange
+
+tolong buatkan agar code menghasilkan hasil prediksi untuk gambar fresh dan rotten orange
+
+code output gambar prediksi
+
+test_dir12 = r'DatasetSkripsi\dataset\CombinedTestDataset' 
+test_dir2 = r'DatasetSkripsi\dataset\TestFreshAndRotten'
+
+class_indices = train_generator.class_indices
+class_names_map = {v: k for k, v in class_indices.items()}
+
+try:
+    evaluate_and_predict_on_new_dataset(model, test_dir12, "CombinedTestDataset", class_names_map)
+    evaluate_and_predict_on_new_dataset(model, test_dir2, "TestFreshAndRottenDataset", class_names_map)
+except NameError:
+    print("\n[ERROR] Fungsi 'evaluate_and_predict_on_new_dataset' tidak ditemukan.")
+    print("Pastikan Anda sudah menjalankan sel kode yang mendefinisikan fungsi tersebut.")
+
+code lengkap
+
+import tensorflow as tf
+from tensorflow.keras.applications import ResNet50
+from tensorflow.keras.layers import Dense, Dropout, Flatten
+from tensorflow.keras.models import Model
+from tensorflow.keras.preprocessing.image import ImageDataGenerator, load_img, img_to_array
+from tensorflow.keras.optimizers import Adam
+from sklearn.metrics import classification_report, confusion_matrix
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+import pandas as pd
+import random
+
+train_dir1 = 'DatasetSkripsi\dataset\TrainFruit' 
+test_dir1 = 'DatasetSkripsi\dataset\TestFruit' 
+
+test_dir2 = 'DatasetSkripsi\dataset\TestFreshAndRotten' 
+test_dir12 = 'DatasetSkripsi\dataset\CombinedTestDataset' 
+
+train_datagen = ImageDataGenerator(
+    rescale=1./255,
+    rotation_range=40,
+    width_shift_range=0.2,
+    height_shift_range=0.2,
+    shear_range=0.2,
+    zoom_range=0.2,
+    horizontal_flip=True,
+    vertical_flip=True,
+    fill_mode='nearest',
+    brightness_range=[0.8, 1.2], 
+    channel_shift_range=20,  
+)
+
+test_datagen = ImageDataGenerator(rescale=1./255)
+
+img_height, img_width = 224, 224
+input_shape = (img_height, img_width, 3)
+batch_size = 64
+learning_rate = 0.0001
+epochs = 75
+output_activation = 'sigmoid' 
+
+def create_resnet50_model():
+    base_model = ResNet50(weights='imagenet', include_top=False, input_shape=input_shape)
+    
+    base_model.trainable = True
+
+    fine_tune_at = -20 
+    for layer in base_model.layers[:fine_tune_at]:
+        layer.trainable = False
+
+    x = Flatten()(base_model.output)
+    x = Dense(128, activation='relu')(x)
+    x = Dropout(0.6)(x)
+    output_layer = Dense(1, activation=output_activation)(x)
+    
+    model = Model(inputs=base_model.input, outputs=output_layer)
+    return model
+
+train_generator = train_datagen.flow_from_directory(
+    train_dir1,
+    target_size=(img_height, img_width),
+    batch_size=batch_size,
+    class_mode='binary' 
+)
+
+test_generator = test_datagen.flow_from_directory(
+    test_dir1,
+    target_size=(img_height, img_width),
+    batch_size=batch_size,
+    class_mode='binary',
+    shuffle=False 
+)
+
+model = create_resnet50_model()
+
+optimizer = Adam(learning_rate=learning_rate) 
+
+model.compile(optimizer=optimizer,
+              loss='binary_crossentropy', 
+              metrics=['accuracy'])
+
+print("\n--- Memulai Pelatihan Model ---")
+
+history = model.fit(
+    train_generator,
+    steps_per_epoch=train_generator.samples // batch_size,
+    epochs=epochs,
+)
+
+
+print("\n--- Evaluasi Model pada Data Uji ---")
+
+test_steps = np.ceil(test_generator.samples / batch_size) 
+loss, accuracy = model.evaluate(test_generator, steps=test_steps, verbose=0)
+print(f'Test Loss: {loss:.4f}')
+print(f'Test Accuracy: {accuracy:.4f}')
+
+y_pred_prob = model.predict(test_generator, steps=test_steps, verbose=0)
+y_pred = np.round(y_pred_prob).flatten() 
+y_true = test_generator.labels 
+
+if len(y_pred) > len(y_true):
+    y_pred = y_pred[:len(y_true)]
+elif len(y_true) > len(y_pred):
+    y_true = y_true[:len(y_pred)] 
+
+cm = confusion_matrix(y_true, y_pred)
+print("\nConfusion Matrix:")
+print(cm)
+
+class_names = list(train_generator.class_indices.keys())
+report = classification_report(y_true, y_pred, target_names=class_names)
+print("\nClassification Report:")
+print(report)
+
+plt.figure(figsize=(10, 5)) 
+
+plt.subplot(1, 2, 1) 
+plt.plot(history.history['loss'], label='Training Loss', marker='o', color='blue')
+plt.title('Training Loss per Epoch')
+plt.xlabel('Epoch')
+plt.ylabel('Loss')
+plt.legend()
+plt.grid(True)
+
+plt.subplot(1, 2, 2) 
+plt.plot(history.history['accuracy'], label='Training Accuracy', marker='o', color='green')
+plt.title('Training Accuracy per Epoch')
+plt.xlabel('Epoch')
+plt.ylabel('Accuracy')
+plt.legend()
+plt.grid(True)
+
+plt.tight_layout() 
+plt.show()
+
+df_history = pd.DataFrame(history.history)
+df_history['epoch'] = range(1, len(df_history) + 1) 
+df_history_melted = df_history.melt(id_vars='epoch', value_vars=['loss', 'accuracy'], var_name='metric', value_name='value')
+
+plt.figure(figsize=(10, 6))
+sns.lineplot(data=df_history_melted, x='epoch', y='value', hue='metric', markers=True)
+plt.title('Training History (Loss and Accuracy) over Epochs')
+plt.xlabel('Epoch')
+plt.ylabel('Value')
+plt.grid(True)
+plt.show()
+
+def evaluate_and_predict_on_new_dataset(model, directory_path, dataset_name, class_names):
+    """
+    Fungsi untuk mengevaluasi model pada dataset baru dan menampilkan contoh prediksi.
+    
+    Args:
+        model: Model Keras yang sudah dilatih.
+        directory_path (str): Path ke direktori dataset uji.
+        dataset_name (str): Nama dataset untuk ditampilkan di judul.
+        class_names (list): Daftar nama kelas (misal: ['FreshOrange', 'RottenOrange']).
+    """
+    print(f"\n--- Evaluasi Model pada Data Uji: {dataset_name} ---")
+
+    if not os.path.isdir(directory_path):
+        print(f"Direktori tidak ditemukan: {directory_path}")
+        return
+
+    new_test_datagen = ImageDataGenerator(rescale=1./255)
+    new_test_generator = new_test_datagen.flow_from_directory(
+        directory_path,
+        target_size=(img_height, img_width),
+        batch_size=batch_size,
+        class_mode='binary',
+        shuffle=False 
+    )
+
+    if new_test_generator.samples == 0:
+        print(f"Tidak ada gambar yang ditemukan di: {directory_path}")
+        return
+    
+    steps = np.ceil(new_test_generator.samples / batch_size)
+    loss, accuracy = model.evaluate(new_test_generator, steps=steps, verbose=0)
+    print(f'Test Loss: {loss:.4f}')
+    print(f'Test Accuracy: {accuracy:.4f}')
+
+    print(f"\nContoh Prediksi dari {dataset_name}:")
+    
+    images, true_labels = next(new_test_generator)
+    
+    pred_probs = model.predict(images)
+    
+    plt.figure(figsize=(15, 10))
+    
+    num_images_to_show = min(len(images), 10)
+    
+    for i in range(num_images_to_show):
+        ax = plt.subplot(2, 5, i + 1)
+        plt.imshow(images[i])
+        plt.axis("off")
+        
+        pred_label_index = 1 if pred_probs[i][0] > 0.5 else 0
+        true_label_index = int(true_labels[i])
+        
+        pred_class_name = class_names.get(pred_label_index, "Unknown")
+        true_class_name = class_names.get(true_label_index, "Unknown")
+        
+        title_color = 'green' if pred_class_name == true_class_name else 'red'
+        
+        plt.title(f"Prediksi: {pred_class_name}\nAsli: {true_class_name}", color=title_color)
+    
+    plt.tight_layout()
+    plt.show()
+
+test_dir12 = r'DatasetSkripsi\dataset\CombinedTestDataset' 
+test_dir2 = r'DatasetSkripsi\dataset\TestFreshAndRotten'
+
+class_indices = train_generator.class_indices
+class_names_map = {v: k for k, v in class_indices.items()}
+
+try:
+    evaluate_and_predict_on_new_dataset(model, test_dir12, "CombinedTestDataset", class_names_map)
+    evaluate_and_predict_on_new_dataset(model, test_dir2, "TestFreshAndRottenDataset", class_names_map)
+except NameError:
+    print("\n[ERROR] Fungsi 'evaluate_and_predict_on_new_dataset' tidak ditemukan.")
+    print("Pastikan Anda sudah menjalankan sel kode yang mendefinisikan fungsi tersebut.")
+
+
+kenapa pada output prediksi
+
+terdapat angka 0.11 0.09 tolong hilangkan angka tersebut
+
+Dari hasil klasifikasi pada tabel 4.4, Model 1 dievaluasi menggunakan 29 sampel data, yang terdiri dari 14 gambar fresh orange dan 15 gambar rotten orange. Secara keseluruhan, model ini mencapai tingkat accuracy sebesar 0.76 atau 76%. Untuk kelas Fresh Oranges, model memiliki recall sempurna sebesar 1.00, yang berarti model berhasil mengidentifikasi semua gambar fresh orange yang ada. Namun, precision-nya hanya 0.67, menandakan bahwa cukup banyak rotten orange yang salah diklasifikasikan sebagai fresh orange. Kombinasi ini menghasilkan F1-Score sebesar 0.80.
+Untuk kelas Rotten Oranges, model menunjukkan precision sempurna 1.00, artinya setiap gambar yang diprediksi sebagai rotten pasti benar. Akan tetapi, nilai recall-nya rendah di 0.53, yang menunjukkan bahwa model gagal mendeteksi hampir setengah dari total jeruk busuk yang ada. Ini menghasilkan F1-Score sebesar 0.70. Macro Avg, yang merata-ratakan metrik tanpa memandang jumlah sampel per kelas, menunjukkan nilai precision 0.83, recall 0.77, dan F1-score 0.75. Sementara itu, Weighted Avg, yang memberi bobot sesuai jumlah sampel, menunjukkan nilai precision 0.84, recall 0.76, dan F1-score 0.75. Karena jumlah sampel kedua kelas hampir seimbang (14 dan 15), nilai Macro dan Weighted Avg menjadi sangat mirip.
+
+hasil evaluasi model dikumpulkan untuk dilakukan komparasi antar ketiga dataset.
+
+Berdasarkan perbandingan pada hasil evaluasi model,
+
+Gabor+LBP+GCH
+CLBP+LTP 
+ColorMoment+GLCM+Shape
+
+Selamat siang pak, maaf mengganggu bapak, berikut saya lampirkan file skripsi yang sudah selesai hingga bab 5
+
+apakah bapak masih menjadi dosen di Bina Nusantara University atau bapak sudah melepas title dosen bapak untuk melanjutkan studi s3 bapak?
+
+mohon untuk responnya ya pak
+atas perhatian dan waktu bapak, saya ucapkan terima kasih banyak.
+
+Selamat siang ibu Puti Andam Suri, 
+
+Permohonan Arahan terkait Pergantian Dosen Pembimbing Skripsi - Reihan Wilbert (2502009526)
+
+Yth. Ibu Puti Andam Suri, S.Kom, M.TI.
+
+Dengan hormat,
+Perkenalkan, saya Reihan Wilbert (NIM: 2502009526), mahasiswa program studi Computer Science angkatan 2025.
+Melalui email ini, saya bermaksud untuk memohon informasi dan arahan dari Ibu terkait kelanjutan skripsi saya. Dosen pembimbing saya sebelumnya, Bapak Muhammad Amien Ibrahim, S.Kom., M.Sc., saat ini sedang mengambil cuti untuk studi lanjut. Sesuai informasi yang saya terima dari Student Service Center (SSC), saya dianjurkan untuk menghubungi Ibu mengenai perihal ini.
+Sebagai informasi, progres skripsi saya telah sampai pada Bab 4 dan 5 (namun belum direview), dan saya telah melakukan bimbingan sebanyak 4 kali dengan Bapak Muhammad Amien Ibrahim.
+Sehubungan dengan hal tersebut, ada beberapa hal yang ingin saya tanyakan:
+
+1. Bagaimana prosedur untuk mendapatkan dosen pembimbing pengganti? Apakah akan ditentukan oleh program studi atau saya dapat mengajukan pilihan sendiri?
+
+2. Apakah progres skripsi saya yang sudah ada dapat dilanjutkan dengan dosen pembimbing yang baru?
+
+3. Terkait syarat minimal 6 kali bimbingan, apakah sisa sesi bimbingan saya akan dilanjutkan (dihitung sebagai bimbingan ke-5 dan seterusnya) atau akan diulang dari awal dengan dosen pembimbing yang baru?
+
+Besar harapan saya untuk dapat menerima arahan dari Ibu mengenai langkah selanjutnya.
+Atas waktu dan perhatian Ibu, saya mengucapkan terima kasih.
+Hormat saya,
+Reihan Wilbert NIM: 2502009526 Program Studi Computer Science
+
+bimbingan 1 
+rabu 14 mei 2025
+14.00 wib
+ruang 311 kampus anggrek
+
+feature extraction 
+latent space
+k means clustering
+
+anda adalah dosen yang sudah memiliki pengalaman 10 tahun dalam membuat model machine learning terutama computer vision. bantu saya dalam membuat model machine learning mendeteksi jeruk segar atau busuk berdasarkan gambar
+
+saya memiliki judul skripsi
+
+PENERAPAN TRANSFER LEARNING MENGGUNAKAN RESNET50 UNTUK MEMPREDIKSI KONDISI JERUK BUSUK ATAU SEGAR BERDASARKAN GAMBAR DIGITAL
+
+saya memiliki 3 path test dataset
+
+test_dir1 = 'DatasetSkripsi\dataset\TestFruit' 
+test_dir2 = 'DatasetSkripsi\dataset\TestFreshAndRotten'
+test_dir12 = 'DatasetSkripsi\dataset\CombinedTestDataset'
+
+saya ingin mengetahui seberapa beda antar 3 dataset
+
+tolong buatkan code untuk menganalisa relasi antar 3 dataset yang ada
+
+Dengan demikian, dapat disimpulkan bahwa ketiga dataset ini memiliki distribusi yang ideal dan tidak bias untuk mendukung penelitian.
+
+Kesimpulan ini sangat krusial karena memastikan tidak menggunakan data yang tumpang tindih untuk penelitian penulis yang dapat menyebabkan hasil evaluasi yang tidak valid.
+
+2.10 Bag of Visual Words (BoVW) 
+3.2.2.3 Distribusi Piksel
+3.2.2.4 Distribusi Visual Bag of Words
+5.1 simpulan
+
+
+Menurut WHO (World Health Organization), buah jeruk dapat memberikan perlindungan terhadap penyakit kardiovaskular dengan mengurangi kadar homosistein. Hal ini dikarenakan kandungan nutrisi, seperti vitamin C dan flavonoid, yang berperan sebagai antioksidan kuat untuk melawan radikal bebas. Konsumsi rutin buah jeruk sangat dianjurkan sebagai bagian dari pola makan sehat untuk menjaga imunitas dan vitalitas tubuh. Oleh karena itu, jeruk tidak hanya dikenal karena rasanya yang menyegarkan, tetapi juga karena kontribusinya yang signifikan bagi kesehatan jangka panjang.
+
+Proses pengangkutan jeruk dalam jumlah besar dari pusat pertanian ke berbagai titik distribusi seringkali melibatkan perjalanan panjang yang memakan waktu cukup lama sehingga memengaruhi keseragaman kualitas buah saat tiba di tujuan. Akibatnya, stok yang diterima pada tahap akhir rantai pasokan ini berisi campuran buah dengan kondisi yang bervariasi, mulai dari yang masih matang segar hingga yang telah mengalami proses pembusukan selama transit. Penyortiran kondisi secara manual memerlukan biaya, tenaga kerja, dan inkonsistensi yang cukup besar. Oleh karena itu, diperlukan cara untuk membedakan kondisi jeruk ini dengan cepat dan efisien.
+
+Kerugian pascapanen menjadi salah satu tantangan krusial dalam industri agrikultur, terutama pembusukan. Faktor-faktor ini secara langsung menurunkan kualitas dan membuat sebagian besar hasil panen tidak layak untuk dipasarkan atau dikonsumsi. Tingkat pemborosan buah yang diakibatkannya dapat menjadi sangat serius, berkisar antara 30 hingga 50% dari total produksi setelah disimpan selama 30 hingga 60 hari. Angka kehilangan yang signifikan ini tentu saja menciptakan dampak kerugian ekonomis yang besar bagi para petani dan seluruh rantai pasokan.
+
+Melihat permasalahan pengangkutan jeruk dalam jumlah besar yang memerlukan waktu yang cukup lama, penyortiran manual yang memerlukan biaya dan tenaga kerja, dan kerugian pascapanen yang menyebabkan pemborosan buah yang serius, maka perlu digunakan model deep learning untuk mengotomatiskan deteksi buah busuk guna meningkatkan kontrol kualitas dan mengurangi pemborosan dalam rantai pasokan makanan. Model belajar mengenali pola pembusukan yang bahkan sulit dideteksi oleh mata manusia secara sekilas. Penerapan sistem ini tidak hanya menekan angka kerugian secara signifikan, tetapi juga meningkatkan efisiensi operasional secara keseluruhan.
+
+selamat siang pak, sesuai dari arahan dari bimbingan sebelumnya saya sudah menambahkan relasi distribusi piksel dan distribusi visual bag of words antar 2 dataset yang saya gunakan pada skripsi ini. Bapak juga memperbolehkan untuk melakukan bimbingan via chat whatsapp juga. jadi mohon bantuannya pak untuk di cek skripsi saya secara keseluruhan apakah masih perlu revisi lagi. jika sudah tidak ada revisi lagi dari bapak saya akan melanjutkan pembuatan softcover. berikut saya lampirkan skripsi saya dari bab 1 hingga bab 5
+
+Rector BINUS UNIVERSITY
+Dr. Nelly, S.Kom., M.M.
+
+Dean school of computer science
+Prof. Dr. Ir. Derwin Suhartono, S.Kom., MTI
+
+Head of Computer Science Study Program
+Ir. Andry Chowanda, S.Kom., MM, Ph.D., MBCS, CME, IPM, SMIEEE, C-AI/MLPEN
+
+Puji syukur kepada Tuhan Yang Maha Esa karena dengan berkat, rahmat dan karunia-Nya penulis dapat menyusun dan menyelesaikan penyusunan skripsi yang berjudul "". Penulisan skripsi ini dilakukan untuk memenuhi persyaratan untuk kelulusan mata kuliah Skripsi Fakultas Teknologi Informatika pada Universitas Bina Nusantara.
+
+Selama menjalankan program skripsi ini, penulis ingin mengucapkan terima kasih kepada Universitas Bina Nusantara karena telah mengizinkan penulis untuk melaksanakan dan menyelesaikan program skripsi hingga selesai dengan baik. Penulis juga ingin mengucapkan terima kasih kepada pihak-pihak yang telah membantu dan mendukung penulis dalam proses penyelesaian laporan akhir ini diantaranya sebagai berikut:
+
+Dokumentasi training model ResNet50 Model 1
+
+Dokumentasi training model ResNet50 Model 2
+
+Dokumentasi training model ResNet50 Model 3
+
+sertifikasi
+
+adalah benar hasil karya saya dan belum pernah diajukan sebagai karya ilmiah, sebagian atau seluruhnya, atas nama saya atau pihak lain
+
+hal sampul i
+hal judul ii
+pernyataan kesiapan iii
+abstrak iv
+kata penghantar vi
+daftar isi viii
+daftar tabel xi
+daftar gambar xii
+daftar lampiran xiv
+
+Bab 1 PENDAHULUAN 1
+1.1 latar belakang 1
+1.2 rumusan masalah 3
+1.3 ruang lingkup 3
+1.4 tujuan 3
+1.5 manfaat 4
+1.6 metode penelitian 4
+ 1.6.1 metode pengumpulan data 4
+ 1.6.2 solusi diusulkan 4
+1.7 sistematika penulisan 5
+
+Bab 2 TINJAUAN REFERENSI 6
+2.1 	Jeruk 6
+2.2 	Artificial Intelligence 6
+2.3 	Machine Learning 7
+2.4 	Deep Learning 9
+2.5 	Convolutional Neural Network 9
+2.6 	Transfer Learning 10
+2.7 	ImageNet 10
+2.8 	ResNet-50 11
+2.9 	Python 12
+2.10 	Bag of Visual Words (BoVW) 12
+2.11	Data Augmentation 12
+		2.11.1 	Rescale 13
+		2.11.2 	Rotation Range 13
+		2.11.3 	Width Shift Range 13
+		2.11.4 	Height Shift Range 14
+		2.11.5 	Shear Range 14
+		2.11.6 	Zoom Range 14
+		2.11.7 	Horizontal Flip 15
+		2.11.8 	Vertical Flip 15
+		2.11.9 	Fill Mode 15
+		2.11.10	Brightness Range 16
+		2.11.11 Channel Shift Range 16
+2.12 	Sigmoid 16
+2.13 	Adam Optimizer 17
+2.14 	Learning Rate 19
+2.15 	Batch Size 19
+2.16 	Epoch 19
+2.17 	Dense 19
+2.18 	ReLu 20
+2.19	Dropout 20
+2.20	Flatten 20
+2.21	Confusion Matrix 20
+2.22	Accuracy 23
+2.23	Loss 23
+2.24	Studi Literatur 24
+
+Bab 3 METODE PENELITIAN 26
+3.1 Kerangka Berpikir 26
+3.2 Metode Pelaksanaan 27
+	3.2.1 Dataset 29
+	3.2.2 Relasi Test Dataset 36
+		3.2.2.1 Distribusi Class Dataset 36
+		3.2.2.2 Duplikasi Gambar 37
+		3.2.2.3 Distribusi piksel 37
+		3.2.2.4 Distribusi Visual Bag of Words 38
+	3.2.3 Augmentasi Data 38
+		3.2.3.1 	Rescale 38
+		3.2.3.2 	Rotation Range 39
+		3.2.3.3 	Width Shift Range 39
+		3.2.3.4 	Height Shift Range 40
+		3.2.3.5 	Shear Range 41
+		3.2.3.6 	Zoom Range 42
+		3.2.3.7 	Horizontal Flip 42
+		3.2.3.8 	Vertical Flip 42
+		3.2.3.9 	Fill Mode 43
+		3.2.3.10 	Brightness Range 44
+		3.2.3.11	Channel Shift Range 45
+	3.2.4 Arsitektur CNN 45
+		3.2.4.1 Input 45
+		3.2.4.2 Convolutional Layer 46
+		3.2.4.3 Pooling Layer 46
+		3.2.4.4 Fully Connected 46
+	3.2.5 Arsitektur ResNet50 47
+		3.2.5.1 Feature Learning 48
+		3.2.5.2 Multiclass Classification 51
+	3.2.6 Alur Model 52
+	3.2.7 Evaluasi 54
+		3.2.7.1 Confusion Matrix 54
+		3.2.7.2 Precision 54
+		3.2.7.3 Recall 55
+		3.2.7.4 F1-Score 55
+		3.2.7.5 Loss 56
+		3.2.7.6 Accuracy 56
+		3.2.7.7 Prediksi Dataset Sejenis 56
+
+Bab 4 HASIL DAN PEMBAHASAN 57
+4.1 Testing Environment 57
+4.2 Implementasi dan Tahapan Code 57
+	4.2.1 Persiapan Environment dan Library 57
+	4.2.2 Load Dataset 58
+	4.2.3 Preprocessing Data and Augmentation Data 59
+	4.2.4 Konfigurasi Hyperparameter Model 59
+	4.2.5 Pembangunan Arsitektur Model(Transfer Learning) 60
+	4.2.6 Pipeline Pemuatan Data (Data Loading Pipeline) 61
+	4.2.7 Eksekusi Utama (Main Execution) 62
+	4.2.8 Visualisai Hasil Pelatihan (Training Visualization) 64
+	4.2.9 Prediction test dataset sejenis 64
+	4.2.10 Menampilkan prediction test dataset sejenis 67
+4.3 Hasil 68
+	4.3.1 Performa Model 1 69
+	4.3.2 Performa Model 2 74
+	4.3.3 Performa Model 3 78
+	4.3.4 Perbandingan Model 83
+4.4 Evaluasi User 83
+
+Bab 5 SIMPULAN DAN SARAN 86
+5.1 Simpulan 86
+5.2 Saran 86
+
+REFERENSI 87
+LAMPIRAN 91
+RIWAYAT HIDUP 102
+
+Tabel 2.1 Tabel perbandingan studi literatur 24
+Tabel 3.1 Isi dari Dataset 1 29
+Tabel 3.2 Isi dari Dataset 2 31
+Tabel 3.3 Isi dari Dataset 3 33
+Tabel 3.4 Folder yang digunakan untuk train, test dan predict model 1 35
+Tabel 3.5 Folder yang digunakan untuk train, test dan predict model 2 35
+Tabel 3.6 Folder yang digunakan untuk train, test dan predict model 3 36
+Tabel 4.1 Spesifikasi Perangkat Sistem 57
+Tabel 4.2 Augmentasi data gambar yang digunakan sebelum training 68
+Tabel 4.3 Konfigurasi hyperparameter yang digunakan 69
+Tabel 4.4 Perbandingan nilai metriks model 1 pada data test 72
+Tabel 4.5 Confusion matrix model 1 72
+Tabel 4.6 Perbandingan nilai metriks model 2 pada data test 76
+Tabel 4.7 Confusion matrix model 2 76
+Tabel 4.8 Perbandingan nilai metriks model 3 pada data test 80
+Tabel 4.9 Confusion Matrix model 3 81
+Tabel 4.10 Perbandingan nilai antar ketiga model 83
+Tabel 4.11 Perbandingan accuracy model terbaik pada penelitian sebelumnya 84
+
+Gambar 2.1 ResNet-50 Architecture untuk CT-Scan Image Classification 11
+Gambar 2.2 Formula Logistic Sigmoid (x) 17
+Gambar 2.3 Formula Adam optimizer 17
+Gambar 2.4 Gambar Confusion Matrix 21
+Gambar 2.5 Formula Precision 21
+Gambar 2.6 Formula Recall 22
+Gambar 2.7 Formula F1-Score 22
+Gambar 2.8 Formula Accuracy 23
+Gambar 2.9 Formula Standard binary cross-entropy loss function 23 
+Gambar 3.1 Flowchart langkah-langkah penelitian 26
+Gambar 3.2 Langkah-langkah metode pelaksanaan 28
+Gambar 3.3 Dua gambar dari folder Train Fresh Oranges Dataset 1 29
+Gambar 3.4 Dua gambar dari folder Train Rotten Oranges Dataset 1 30
+Gambar 3.5 Dua gambar dari folder Test Fresh Oranges Dataset 1 30
+Gambar 3.6 Dua gambar dari folder Test Rotten Oranges Dataset 1 30
+Gambar 3.7 Dua gambar dari folder Train Fresh Oranges Dataset 2 31
+Gambar 3.8 Dua gambar dari folder Train Rotten Oranges Dataset 2 32
+Gambar 3.9 Dua gambar dari folder Test Fresh Oranges Dataset 2 32
+Gambar 3.10 Dua sampel gambar dari folder Test Rotten Oranges Dataset 2 32
+Gambar 3.11 Dua gambar dari folder Train Fresh Oranges dari Dataset 3 33
+Gambar 3.12 Dua gambar dari folder Train Rotten Oranges dari Dataset 3 34
+Gambar 3.13 Dua gambar dari folder Test Fresh Oranges dari Dataset 3 34
+Gambar 3.14 Dua gambar dari folder Test Rotten Oranges dari Dataset 3 34
+Gambar 3.15 Perbandingan distribusi intensitas piksel rata-rata untuk setiap dataset 37
+Gambar 3.16 Perbandingan distribusi rata-rata Visual Bag of Words (VBoW) untuk setiap dataset 38
+Gambar 3.17 Visualisasi piksel data gambar yang di rescale 39
+Gambar 3.18 Visualisasi data gambar yang di rotasi pada sudut maksimal yaitu -40o ke kiri atau 40o ke kanan 39
+Gambar 3.19 Visualisasi data gambar yang dilakukan augmentasi width shift 40
+Gambar 3.20 Visualisasi data gambar yang dilakukan augmentasi height shift 41
+Gambar 3.21 Visualisasi data gambar yang dilakukan augmentasi shear range horizontal 41
+Gambar 3.22 Visualisasi data gambar yang dilakukan augmentasi shear range vertikal 41
+Gambar 3.23 Visualisasi data gambar yang dilakukan augmentasi zoom range pada 80% dan 120% 42
+Gambar 3.24 Visualisasi data gambar yang dilakukan augmentasi Horizontal Flip 42
+Gambar 3.25 Visualisasi data gambar yang dilakukan augmentasi Vertical Flip 43
+Gambar 3.26 Visualisasi data gambar yang dilakukan augmentasi Horizontal dan Vertical Flip 43
+Gambar 3.27 Visualisasi data gambar yang dilakukan augmentasi Rotate dan diberikan Fill Mode nearest 43
+Gambar 3.28 Visualisasi data gambar yang dilakukan augmentasi Brightness Range 1,2 44
+Gambar 3.29 Visualisasi data gambar yang dilakukan augmentasi Brightness Range 0,8 44
+Gambar 3.30 Visualisasi data gambar yang dilakukan augmentasi Channel Shift Range -20% 45
+Gambar 3.31 Visualisasi data gambar yang dilakukan augmentasi Channel Shift Range +20% 45
+Gambar 3.32  Visualisasi Model CNN 47
+Gambar 3.33 Visualisasi Model ResNet50 48
+Gambar 3.34 Alur dari Model 53
+Gambar 4.1 Gambar potongan code untuk Persiapan Environment dan Library 58
+Gambar 4.2 Gambar potongan code load dataset untuk model 1 58
+Gambar 4.3 Gambar potongan code load dataset untuk model 2 58
+Gambar 4.4 Gambar potongan code load dataset untuk model 3 58
+Gambar 4.5 Gambar potongan code Preprocessing Data dan Augmentation Data 59
+Gambar 4.6 Gambar code Konfigurasi Hyperparameter Model 60
+Gambar 4.7 Gambar code pembangunan Arsitektur Model (Transfer Learning) 61
+Gambar 4.8 Gambar code pipelie Pemuatan Data (Data Loading Pipeline) 62
+Gambar 4.9 Gambar code Eksekusi Utama (Main Execution) 63
+Gambar 4.10 Gambar code visualisasi Hasil Pelatihan (Training Visualization) 64
+Gambar 4.11 Gambar code prediction test dataset sejenis dan Visualisasi 66
+Gambar 4.12 Gambar code menampilkan prediction test dataset sejenis untuk model 1 67
+Gambar 4.13 Gambar code menampilkan prediction test dataset sejenis untuk model 2 67
+Gambar 4.14 Gambar code menampilkan prediction test dataset sejenis untuk model 3 68
+Gambar 4.15 Grafik training loss model 1 70
+Gambar 4.16 Grafik training accuracy model 1 70
+Gambar 4.17 Grafik training loss dan accuracy model 1 71
+Gambar 4.18 Hasil prediksi folder test dataset 2 72
+Gambar 4.19 Hasil prediksi folder test dataset 3 73
+Gambar 4.20 Grafik training loss model 2 74
+Gambar 4.21 Grafik training accuracy model 2 75
+Gambar 4.22 Grafik training loss dan accuracy model 2 75
+Gambar 4.23 Hasil prediksi folder test dataset 1 77
+Gambar 4.24 Hasil prediksi folder test dataset 3 78
+Gambar 4.25 Grafik training loss model 3 79
+Gambar 4.26 Grafik training accuracy model 3 79 
+Gambar 4.27 Grafik training loss dan accuracy model 3 80 
+Gambar 4.28 Hasil prediksi folder test dataset 1 81
+Gambar 4.29 Hasil prediksi folder test dataset 2 82
+
+Lampiran 1 : Dokumentasi training model ResNet50 Model 1 91
+Lampiran 2 : Dokumentasi training model ResNet50 Model 2 94
+Lampiran 3 : Dokumentasi training model ResNet50 Model 3 97
+Lampiran 4 : Email Persetujuan Surat Non Survei 100
+Lampiran 5 : Surat Non Survei 101
+
+Riwayat Hidup 102
+
+rescale, rotation range, width shift range, height shift range, shear range, zoom range, horizontal flip, vertical flip, fill mode, brightness range, channel shift range
+
+wang et al., 2018
+cengel et al., 2024
+riaz et al., 2020
+patel et al., 2019
+
+Selamat sore, Pak Hidayaturrahman.
+
+Mohon maaf mengganggu waktu Bapak.
+
+Sesuai dengan arahan pada bimbingan kita sebelumnya, saya sudah menyelesaikan softcover dan ppt sidang
+
+Sebagaimana yang telah Bapak izinkan sebelumnya bahwa bimbingan dapat dilanjutkan melalui WhatsApp dan tidak harus menggunakan teams meeting, pada kesempatan ini saya hendak mengirimkan softcover dan ppt sidang.
+
+Saya mohon bantuan dan kesediaan Bapak untuk memeriksa kembali soft cover skripsi saya secara keseluruhan. 
+
+saya melihat link jadwal bimbingan bapak hanya available pada tanggal 7 january 2026. Bimbingan tersebut sangat berdekatan dengan deadline skripi yaitu 9 january 2026.
+
+apakah bapak memiliki waktu lain yang tidak berdekatan dengan deadline skripsi untuk melakukan bimbingan lagi. Mohon dicari ya waktu nya ya pak yang tidak berdekatan dengan deadline skripsi.
+
+saya juga ingin bertanya, durasi presentasi pada saat sidang itu maksimal berapa menit dan minimal berapa menit ya pak?
+
+Berikut saya lampirkan file skripsi dan link ppt sidang. Terima kasih banyak atas waktu dan bimbingan Bapak selama ini.
+
+link ppt sidang
+
+https://www.canva.com/design/DAG7kIuAIvw/vuG19HRnBZN5ZbTxpT2ANA/edit?utm_content=DAG7kIuAIvw&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
+
+semoga suka ya kel sama hadiah nya karena kamu udah buka hadiah nya kamu lebih tua ... hari 
+
+ubah lah foto ini menjadi 
+
+Dimensi: 472 (Horizontal) x 709 (Vertikal) (5 Mega Pixel)
+Resolusi foto minimal 150 DPI.
+Extension file adalah JPG
+buatkan warna kemejanya menjadi putih polos
+
+mami dan cici, dede disuruh upload foto jas. nanti foto itu bakal ada di ijazah. ketentuan foto nya ini. 
+
+dede sempet tanya temen tempat foto yang sedia jas juga. ada yang deket richeese deket kos dede harganya 60k dan ada yang di cp harganya 100-200k 
+
+atau dede pake foto dede waktu sma aja? dede udah edit pake ai biar sesuai ketentuan
+
+Kurva loss model 1 diawali dari nilai 1,0 dan mengalami penurunan yang sangat tajam pada 15 epoch pertama. Setelah itu, penurunan melambat dan kurva pada akhir pelatihan, berhenti di nilai sekitar 0,33. 
+Kurva accuracy dimulai dari nilai sekitar 0,51 (51%) dan meningkat pesat, mencapai sekitar 0,80 (80%) hanya dalam 20 epoch. Kemudian, peningkatannya cenderung stabil, berakhir di nilai sekitar 0,87 (87%). 
+Hal ini mengindikasikan bahwa kemampuan model untuk memprediksi dengan benar meningkat secara signifikan di awal, kemudian mencapai performa puncak di mana peningkatannya tidak lagi drastis. 
+
+Model 1 dapat memprediksi fresh oranges dengan benar sebanyak 14 dari 14 gambar dari test dataset dan memprediksi rotten oranges dengan benar sebanyak 8 dari 15 gambar dari test dataset.
+
+kurva loss model 2 dimulai dari nilai tinggi sekitar 0,8 dan menurun secara konsisten selama 75 epoch, berakhir di nilai yang jauh lebih rendah sekitar 0,3. Penurunan paling drastis terjadi di awal, yaitu pada epoch 0 sampai 10, yang menunjukkan model secara aktif belajar dan memperbaiki dirinya sendiri. Di setiap epoch, kesalahan prediksinya menjadi semakin kecil, yang menandakan bahwa model berhasil menemukan pola dalam data training. 
+Kurva accuracy dimulai dari nilai rendah sekitar 0,5 (50%) dan meningkat secara konsisten, berakhir di nilai yang tinggi sekitar 0,90 (90%). 
+Hal ini menegaskan bahwa seiring berjalannya waktu, kemampuan model untuk menebak dengan benar menjadi semakin baik.
+
+Model 2 dapat memprediksi fresh oranges dengan benar sebanyak 366 dari 388 gambar dari test dataset dan memprediksi rotten oranges dengan benar sebanyak 369 dari 403 gambar dari test dataset.
+
+kurva loss dimulai dari nilai awal yang tinggi, sekitar 0,82, dan mengalami penurunan secara signifikan, berakhir di nilai yang jauh lebih rendah di sekitar 0,25. Penurunan paling drastis dan cepat terjadi pada 15 epoch pertama, yang menunjukkan bahwa model belajar paling efektif pada fase awal ini. Setelah itu, kurva loss terus menurun secara perlahan, menandakan bahwa model terus melakukan perbaikan kecil untuk mengurangi kesalahan prediksinya. Di sisi lain, kurva accuracy dimulai dari accuracy awal sekitar 0,52 (52%), kurva ini melonjak tajam pada epoch-epoch awal, selaras dengan penurunan drastis pada kurva loss. Accuracy terus meningkat secara konsisten dan mulai melandai saat mendekati akhir, mencapai nilai puncaknya di sekitar 0,89 (89%). Secara keseluruhan, kedua kurva ini mengonfirmasi bahwa proses training berjalan dengan sukses. Model secara konsisten berhasil mengurangi tingkat kesalahannya (loss) sambil secara bersamaan meningkatkan kemampuannya untuk memprediksi dengan benar accuracy. Penulis mendapatkan nilai accuracy Model 3 sebesar 90,50% dengan loss sebesar 0,2576.
+
+Model 3 dapat memprediksi fresh oranges dengan benar sebanyak 352 dari 403 gambar dari test dataset dan memprediksi rotten oranges dengan benar sebanyak 391 dari 418 gambar dari test dataset.
+
+revisi halaman 67
+
+?
+14 + 388 = 402
+403 ?
+?
+
+15 + 403 = 418
+
+29 + 791 = 820
+
+1
+1001 = 543 + 458 bener
+29 = 14 + 15 bener
+
+train_dir1 = 'DatasetSkripsi\dataset\TrainFruit' 
+test_dir1 = 'DatasetSkripsi\dataset\TestFruit' 
+
+test_dir2 = 'DatasetSkripsi\dataset\TestFreshAndRotten' 
+test_dir12 = 'DatasetSkripsi\dataset\CombinedTestDataset' 
+
+test_dir2 = r'DatasetSkripsi\dataset\TestFreshAndRotten'
+test_dir12 = r'DatasetSkripsi\dataset\CombinedTestDataset' 
+
+2
+1466 + 1595 = 3061 bener
+388 + 403 = 791  bener
+
+train_dir2 = 'DatasetSkripsi\dataset\TrainFreshAndRotten' 
+test_dir2 = 'DatasetSkripsi\dataset\TestFreshAndRotten' 
+
+test_dir1 = 'DatasetSkripsi\dataset\TestFruit' 
+test_dir12 = 'DatasetSkripsi\dataset\CombinedTestDataset' 
+
+test_dir1 = r'DatasetSkripsi\dataset\TestFruit'
+test_dir12 = r'DatasetSkripsi\dataset\CombinedTestDataset' 
+
+12
+
+salah
+3061
+791
+salah
+
+train12
+'DatasetSkripsi\dataset\TrainFruit' (fresh sudah, rotten sudah )
+'DatasetSkripsi\dataset\TrainFreshAndRotten' (fresh sudah, rotten sudah )
+
+test12
+'DatasetSkripsi\dataset\TestFruit' (fresh sudah, 
+'DatasetSkripsi\dataset\TestFreshAndRotten' (fresh sudah,
+
+
+402
+418
+
+test bener
+C:\Users\ASUS\Documents\skripsi\DatasetSkripsi\dataset\CombinedDataset\test
+
+train 
+fresh 1466
+rotten 1595
+
+4062
+
+2009 train12 fresh
+
+
+820
+
+train_dir12 = 'DatasetSkripsi\dataset\CombinedTrainDataset' 
+test_dir12 = 'DatasetSkripsi\dataset\CombinedTestDataset' 
+
+test_dir1 = 'DatasetSkripsi\dataset\TestFruit' 
+test_dir2 = 'DatasetSkripsi\dataset\TestFreshAndRotten' 
+
+test_dir1 = r'DatasetSkripsi\dataset\TestFruit'
+test_dir2 = r'DatasetSkripsi\dataset\TestFreshAndRotten'
+
+s1		y1 (ulang)
+
+loss		loss
+5221		5608
+
+accuracy	accuracy
+7586		7241
+
+predict s2	predict s2
+
+loss		loss
+4002		5389
+
+accuracy	accuracy
+8154		7219
+
+predict s3	predict s3
+
+loss		loss
+4040		5396
+
+accuracy	accuracy
+8136		7220
+
+s2		y2
+
+loss		loss
+2154		2692	
+		
+accuracy	accuracy
+9292		9064
+
+predict s1
+
+loss		loss
+5139		5258
+
+accuracy	accuracy
+7931		7586
+
+predict s3
+
+loss		loss
+2257 		2783
+
+accuracy	accuracy
+9245		9012
+
+s3		y3
+
+loss		loss
+
+accuracy	accuracy
+
+coba ya
+
+model 1
+
+train dataset 1
+test dataset 1
+
+test loss = 0.4593
+test accuracy = 0.7586
+
+predict dataset 2
+test loss = 0.2212
+test accuracy = 0.9229
+
+predict dataset 3
+test loss = 0.2296
+test accuracy = 0.9171
+
+model 2
+
+train dataset 2
+test dataset 2
+
+test loss = 0.2692
+test accuracy = 0.9064
+
+predict dataset 1
+test loss = 0.5258
+test accuracy = 0.7586
+
+predict dataset 3
+test loss = 0.2783
+test accuracy = 0.9012
+
+model 3
+
+train dataset 3
+test dataset 3
+
+test loss = 0.2081
+test accuracy = 0.9244
+
+predict dataset 1
+test loss = 0.7801
+test accuracy = 0.7241
+
+predict dataset 2
+test loss = 0.1871
+test accuracy = 0.9317
+
+saya memiliki 3 dataset
+
+dataset 1
+train fresh orange sebanyak 543 gambar
+train rotten orange sebanyak 458 gambar
+test fresh orange sebanyak 14 gambar
+test rotten orange sebanyak 15 gambar
+
+dataset 2
+train fresh orange sebanyak 1466 gambar
+train rotten orange sebanyak 1595 gambar
+test fresh orange sebanyak 388 gambar
+test rotten orange sebanyak 403 gambar
+
+dataset 3
+train fresh orange sebanyak 1466 gambar
+train rotten orange sebanyak 1595 gambar
+test fresh orange sebanyak 403 gambar
+test rotten orange sebanyak 418 gambar
+
+dari ketiga dataset ini saya membuat model deep learning
+
+model 1
+train dataset 1
+test dataset 1
+predict test dataset 2
+predict test dataset 3
+
+model 2 
+train dataset 2
+test dataset 2
+predict test dataset 1
+predict test dataset 3
+
+model 3
+train dataset 3
+test dataset 3
+predict test dataset 1
+predict test dataset 2
+
+model 1
+test loss 0.5221
+test accuracy 0.7586
+
+predict test dataset 2
+test loss 0.4002
+test accuracy 0.8154
+
+predict test dataset 3
+test loss 0.4040
+test accuracy 0.8136
+
+model 2
+test loss 0.2154
+test accuracy 0.9292
+
+predict test dataset 1
+test loss 0.5139
+test accuracy 0.7931
+
+predict test dataset 3
+test loss 0.2257
+test accuracy 0.9245
+
+model 3
+test loss 0.2576
+test accuracy 0.9050
+
+predict test dataset 1
+test loss 0.5474
+test accuracy 0.8276
+
+predict test dataset 2
+test loss 0.2469
+test accuracy 0.9077
+
+kalau saat sidang skripsi ditanya dosen penguji mengapa model 3 hanya menggabungkan data test dataset 1 dan 2 mengapa data train dataset 1 dan 2 tidak digabung juga. bagaimana cara menjawab pertanyaan tersebut
+
+----------
+
+Jika saya memasukkan training Dataset 1, maka model sudah 'menghafal' pola Dataset 1. Dengan memisahkan trainingnya, saya bisa membuktikan bahwa meskipun model hanya dilatih pada Dataset 2, ia tetap mampu memprediksi Dataset 1 dengan akurasi 82.76%. Ini membuktikan model saya robust.
+
+-------------
+
+CNN adalah arsitektur Deep Learning yang dirancang khusus untuk memproses data gambar. Berbeda dengan metode manual, CNN mampu melakukan ekstraksi fitur secara otomatis
+
+input
+pintu gerbang tempat data masuk.
+
+Fungsinya: Menerima gambar jeruk Anda dalam bentuk angka-angka (piksel). Komputer tidak melihat "jeruk", dia melihat susunan matriks angka (merah, hijau, biru).
+
+convolutional layer
+Proses penyaringan (filter) untuk mencari ciri-ciri unik.
+
+Fungsinya: Layer ini memiliki "senter" (kernel/filter) yang digeser ke seluruh gambar untuk menemukan pola.
+
+Di layer awal: Mencari garis lurus, lengkungan, atau warna kulit jeruk.
+
+Di layer dalam: Mencari bentuk tekstur busuk atau tangkai.
+
+pooling layer
+Teknik memperkecil ukuran gambar (resolusi) tapi tetap menyimpan informasi penting.
+
+Fungsinya: Agar komputer tidak "keberatan" menghitung data yang terlalu besar. Ia membuang detail yang tidak perlu dan hanya mengambil nilai yang paling menonjol (Max Pooling).
+
+fully connected
+Bagian akhir yang menghubungkan semua informasi.
+
+Fungsinya: Setelah fitur-fitur (garis, noda, bentuk) ditemukan oleh layer sebelumnya, bagian ini yang menyatukan semuanya untuk mengambil kesimpulan akhir. Di sinilah klasifikasi terjadi.
+
+----------
+
+salah satu arsitektur CNN yang sangat populer karena kedalamannya yang mencapai 50 layer. 
+
+ResNet 50 memiliki tantangan vanishing gradient, di mana informasi justru 'hilang' saat melewati banyak lapisan.
+
+ResNet50 mengatasi hal ini dengan konsep Residual Learning atau Skip Connection.
+
+Skip Connection: Memungkinkan informasi dari satu layer melompat langsung ke layer berikutnya. Ini memastikan gradien tetap mengalir dengan baik, sehingga proses training menjadi lebih stabil dan akurasi tetap optimal meski jaringannya sangat dalam.
+
+feature learning 
+input
+Arti: Ini adalah data mentah (gambar jeruk) yang masuk ke dalam model.
+
+conv 7x7 stride 2
+Filter pertama dan terbesar di ResNet-50.
+Conv 7x7: Ukuran filternya besar (7x7 piksel) untuk menangkap fitur kasar/umum (seperti bentuk bulat jeruk).
+Stride 2: Filter ini "melompat" 2 langkah setiap kali geser.
+Fungsi: Langsung mengecilkan ukuran gambar menjadi setengahnya agar komputasi lebih ringan.
+
+batch normalization
+Teknik menstabilkan nilai angka di dalam jaringan.
+"Untuk menstabilkan proses training agar model cepat belajar dan tidak terjebak (konvergen)."
+
+ReLU
+Fungsi aktivasi sederhana.
+Cara Kerja: Mengubah semua nilai negatif menjadi 0, nilai positif tetap.
+Membuang informasi yang tidak berguna (negatif) dan hanya meneruskan sinyal yang penting (positif).
+
+Max pooling 3x3 stride 2
+Mengambil nilai terbesar (maksimal) dari area 3x3.
+Fungsi: Mengambil fitur yang paling menonjol (misal: tekstur bintik busuk yang paling jelas) dan membuang detail background yang tidak penting, sekaligus mengecilkan ukuran gambar lagi.
+
+convolution block
+Blok "Jalan Tol dengan Penyesuaian".
+
+Kondisi: Ukuran input BEDA dengan ukuran output.
+
+Fungsi: Karena ukurannya beda, jalur pintasnya (shortcut) perlu melewati satu layer konvolusi (1x1) dulu untuk menyamakan ukuran agar bisa digabungkan.
+
+identity block
+Blok "Jalan Tol" (Shortcut Connection).
+
+Kondisi: Ukuran input SAMA dengan ukuran output.
+
+Fungsi: Mengalirkan informasi dari layer sebelumnya langsung ke layer berikutnya tanpa diubah. Ini mencegah hilangnya informasi (vanishing gradient) pada jaringan yang sangat dalam.
+
+multiclass classification
+global average pooling
+Merata-ratakan setiap feature map menjadi satu angka tunggal.
+
+Fungsi: Menggantikan Flatten. Ini mengubah data 3D yang tebal menjadi vektor 1D yang ringkas sebelum masuk ke klasifikasi. GAP lebih efisien dan mencegah overfitting dibanding Flatten biasa.
+
+dense layer
+Layer di mana semua neuron terhubung satu sama lain.
+
+Fungsi: Otak terakhir yang merangkum semua fitur yang sudah diekstrak (bentuk, warna, tekstur) untuk mengambil keputusan akhir.
+
+sigmoid
+Fungsi matematika yang mengubah angka hasil olahan menjadi probabilitas antara 0 sampai 1.
+
+Contoh: Jika hasil 0.8 -> Jeruk Segar. Jika 0.2 -> Jeruk Busuk.
+
+Cara Jawab: "Sigmoid digunakan sebagai gate terakhir untuk menentukan probabilitas apakah gambar tersebut masuk kategori segar atau busuk."
+
+-----------
+
+rescale
+menyederhanakan nilai rgb pixel
+
+width shift range
+menggeser gambar kekanan/kekiri, ada bagian yang keluar frame
+
+height shift range
+menggeser gambar keatas/kebawah, ada bagian yang keluar frame
+
+shear range
+seperti memegang bagian atas dan bawah atau kanan dan kiri gambar lalu mengeser keduanya dengan arah yang berlawanan
+
+-----------
+
+flatten layer
+Fungsi: Transformasi dimensi.
+
+"Setelah melalui proses ekstraksi fitur di konvolusi, data masih berbentuk matriks multidimensi. Flatten layer berfungsi untuk mengubah matriks tersebut menjadi vektor satu dimensi (array panjang). Hal ini dilakukan agar data dapat diteruskan ke Fully Connected Layer (Dense Layer)."
+
+-----------
+
+dense layer with ReLU activation
+
+Fungsi: Pembelajaran fitur kompleks dan non-linearitas.
+
+"Dense Layer: Di sini terjadi proses klasifikasi di mana setiap neuron saling terhubung sepenuhnya (fully connected) untuk mempelajari kombinasi fitur yang telah diekstraksi."
+
+"ReLU (Rectified Linear Unit): Digunakan sebagai fungsi aktivasi untuk memberikan sifat non-linear. ReLU akan melewatkan nilai positif dan mengubah nilai negatif menjadi nol, sehingga mempercepat proses konvergensi saat training."
+
+-----------
+
+dropout layer
+
+Dropout adalah teknik regularisasi dengan cara mematikan neuron secara acak selama proses training. Tujuannya agar model tidak terlalu bergantung pada neuron tertentu, sehingga model lebih tangguh dan terhindar dari overfitting (menghafal data latihan)."
+
+------------
+
+output layer with dense layer and sigmoid activation
+
+Layer terakhir menggunakan Dense Layer dengan jumlah neuron sesuai jumlah kelas (misalnya 1 neuron untuk klasifikasi biner). Fungsi aktivasi Sigmoid digunakan untuk mengubah output menjadi nilai probabilitas di rentang 0 hingga 1. Nilai inilah yang menentukan klasifikasi akhir objek tersebut."
+
+hyperparameter 
+Hyperparameter adalah parameter yang kita tentukan di awal sebelum proses training dimulai. Tujuannya adalah untuk mengontrol bagaimana model belajar agar mencapai performa optimal.
+
+optimizer adam
+Saya menggunakan Optimizer Adam (Adaptive Moment Estimation). Optimizer ini dipilih karena sangat efisien dan populer dalam Deep Learning. Adam bekerja dengan cara menggabungkan keunggulan algoritma Momentum dan RMSProp, sehingga ia dapat menyesuaikan learning rate secara adaptif untuk setiap parameter selama proses latihan berlangsung
+
+learning rate 0.0001
+Learning Rate adalah ukuran langkah model saat memperbarui bobotnya. Saya menetapkan nilai 0.0001. Nilai yang relatif kecil ini digunakan agar model belajar secara lebih teliti dan stabil (terutama pada teknik Transfer Learning), guna menghindari perubahan bobot yang terlalu drastis yang bisa menyebabkan kegagalan konvergensi.
+
+batch size 64
+Batch Size 64 berarti model akan melihat 64 sampel data terlebih dahulu sebelum melakukan satu kali pembaruan bobot (update weight). Angka 64 dipilih untuk menyeimbangkan antara kecepatan waktu komputasi (memanfaatkan memori GPU secara efisien) dan stabilitas estimasi gradien saat training.
+
+epoch 75
+75 Epoch menunjukkan bahwa seluruh dataset pelatihan telah melewati jaringan saraf sebanyak 75 kali. Jumlah ini ditentukan untuk memberikan waktu yang cukup bagi model dalam mengenali pola data hingga mencapai tingkat akurasi yang stabil, tanpa menyebabkan overfitting yang berlebihan
+
+---------
+
+false positive
+jeruk busuk diprediksi segar
+
+false negative
+jeruk segar diprediksi busuk
+
+precision rotten
+Dari semua jeruk yang ditebak busuk oleh model, berapa persen yang benar-benar busuk?
+
+recall rotten
+Dari semua jeruk busuk yang ada di keranjang, berapa persen yang berhasil ditemukan oleh model?
+
+f1-score
+F1-Score adalah penyeimbang antara Precision dan Recall. Ini angka terbaik untuk melihat performa model secara utuh, terutama jika datanya tidak seimbang
+
+macro avg
+Semua kelas dianggap sama penting, tidak peduli jumlah datanya."
+
+Arti: Menghitung rata-rata performa (F1/Precision/Recall) untuk kelas "Busuk" dan "Segar", lalu dibagi dua.
+
+Kapan dipakai: Kalau Anda ingin memastikan model pintar mendeteksi kedua jenis jeruk tanpa pilih kasih, meskipun jumlah jeruk busuk cuma sedikit.
+
+weighted avg
+Kelas yang datanya banyak, suaranya lebih didengar.
+
+Arti: Menghitung rata-rata, tapi nilai kelas yang jumlah datanya banyak (mayoritas) akan lebih berpengaruh ke nilai akhir.
+
+Biasanya Weighted Avg akan terlihat lebih tinggi daripada Macro Avg kalau kelas mayoritasnya ditebak dengan benar.
+
+This study demonstrates the effectiveness of machine learning in predicting the compressive strength of concrete,
+especially when combining multiple datasets for better generalization. Ensemble methods, particularly Gradient
+Boosting, provided the best results, outperforming traditional base models. The key findings include:
+I. The machine learning models trained on one dataset may struggle with new dataset having covariate shift. 
+
+The combination of multiple datasets in this study played a crucial role in improving the model's ability to
+generalize across various concrete compositions. This dataset fusion increased the diversity of the data,
+ensuring that the trained models performed well even on wide range of data. Generalization is essential for
+making models applicable in real-world scenarios with varying concrete properties.
+
+Revisi 1 Dosen Penguji 1
+
+1) Perbaiki kalimat rumusan masalah 2 (Done)
+2) Buatkan tabel perbandingan untuk Studi Literatur (bab 2.24)
+(Done)
+3) Tambahkan 1 paragraph pada akhir bagian Studi Literatur yang merangkum bagaimana hasil studi literatur secara keseluruhan(Done)
+4) Buat gambar visualisasi langkah pada Metode Penelitian, metode penelitian akan berbeda dengan kerangka pikir (Done)
+5) Caption tabel seharusnya ada diatas tabel (Done)
+6) Tambahkan penjelsan lebih detail terkait bagaimana implementasi setiap tahapan di metodologi dilakukan, bisa jelaskan proses codingnya, library apa yang digunakan di setiap tahap, serta potongan kode programnya untuk setiap proses (Done)
+
+Revisi 2 Dosen Penguji 2
+
+BAB 1: Rumusan masalah 2 tidak terjelaskan pada latar belakang, tambahkan. (Done)
+BAB 1: Perbaiki tujuannya untuk menjawab rumusan masalah.
+(Done)
+BAB 5: Sesuaikan kesimpulan dengan tujuan. (Done)
+
+cek halaman (Done)
+daftar isi
+daftar tabel
+daftar gambar
+
+Any question? -> henry.lucky@binus.ac.id
+
+saya mendapatkan revisi lain yaitu 
+
+Perbaiki tujuannya untuk menjawab rumusan masalah.
+
+bagaimana cara memperbaiki tujuan agar menjawab pertanyaan rumusan masalah 
+
+saya lampirkan rumusan masalah dan tujuan
+
+Rumusan Masalah
+
+Berdasarkan latar belakang di atas, dapat diambil rumusan masalah sebagai berikut:
+1.	Bagaimana performa model transfer learning menggunakan arsitektur ResNet-50 dalam memprediksi gambar jeruk menjadi kategori "segar" atau "busuk"?
+2.	Bagaimana perbandingan performa model ResNet-50 yang dilatih menggunakan dataset tunggal dibandingkan dengan dataset gabungan?
+
+Tujuan
+
+Penelitian ini dilakukan dengan tujuan :
+1.	Mengimplementasikan transfer learning menggunakan arsitektur ResNet-50 untuk melakukan prediksi kondisi jeruk (segara atau busuk) berdasarkan gambar digital.
+2.	Mengevaluasi performa model ResNet-50 yang dihasilkan dengan menggunakan metrik seperti accuracy, precision, recall, F1-score dan hasil prediksi dataset sejenis. 
+
+train_datagen = ImageDataGenerator(
+    rescale=1./255,
+    rotation_range=40,
+    width_shift_range=0.2,
+    height_shift_range=0.2,
+    shear_range=0.2,
+    zoom_range=0.2,
+    horizontal_flip=True,
+    vertical_flip=True,
+    fill_mode='nearest',
+    brightness_range=[0.8, 1.2], 
+    channel_shift_range=20,
+)
+
+test_datagen = ImageDataGenerator(rescale=1./255)
+
+Selamat sore, Pak. Mohon maaf mengganggu waktunya.
+
+Saya Reihan Wilbert. Melalui pesan ini, saya izin melaporkan progres revisi skripsi berdasarkan notulen sidang. Berikut saya lampirkan dokumen skripsi yang telah saya perbaiki sesuai arahan dari kedua dosen penguji:
+
+1. Revisi dari Bapak Said Achmad:
+
+Memperbaiki kalimat rumusan masalah 2.
+
+Membuat tabel perbandingan untuk Studi Literatur (Bab 2.24).
+
+Menambahkan paragraf rangkuman hasil studi literatur secara keseluruhan.
+
+Menambahkan visualisasi langkah pada Metode Penelitian (membedakan dengan kerangka pikir).
+
+Memindahkan caption tabel ke posisi atas tabel.
+
+Menambahkan penjelasan detail implementasi metodologi (proses coding, library yang digunakan, dan potongan kode program).
+
+2. Revisi dari Bapak Henry Lucky:
+
+Bab 1: Menambahkan penjelasan rumusan masalah 2 pada latar belakang.
+
+Bab 1: Memperbaiki tujuan penelitian agar menjawab rumusan masalah.
+
+Bab 5: Menyesuaikan kesimpulan dengan tujuan.
+
+Mohon kesediaan Bapak untuk memeriksa draf tersebut. Besar harapan saya revisi ini sudah sesuai, sehingga dapat segera saya unggah ke Thesis App untuk Bapak approve. Saya sudah memberi tanda pada bagian revisi dengan memblok bagian revisi dengan warna kuning untuk membantu pengecekan revisi. Tentu saya juga mengganti bagian daftar isi, daftar tabel, daftar gambar dan daftar lampiran mengikuti revisi yang telah dilakukan.
+
+Mengingat batas waktu pengumpulan (deadline) tersisa kurang dari satu minggu, mohon arahannya Pak jika masih ada yang perlu saya sesuaikan.
+
+Terima kasih banyak atas bimbingan Bapak.
+
+Hormat saya, Reihan Wilbert 2502009526
+
+Halaman persetujuan dosen pembimbing i
+abstrak ii
+kata pengantar iv
+
+saya dirusuh membuat 2 file tambahan diluar dokumen skripsi yaitu prosedur menjalankan program/alat dan program aplikasi. 
+
+dosen pembimbing skripsi saya ingin kedua file tersebut berisi 
+
+cara menggunakan aplikasi yang saya buat
+
+ada screenshot untuk step by step nya
+
+bagaimana cara membuatnya? saya lampirkan file keseluruhan skripsi saya
+
+Selamat siang, Pak Hidayaturrahman. Mohon maaf mengganggu waktunya.
+​Saya Reihan Wilbert (NIM 2502009526). 
+
+Saya sudah membuat semua file Final Thesis Report yaitu Cover, Halaman Persetujuan Dosen Pembimbing, Abstrak, Daftar Isi, Bab 1, Bab 2, Bab 3, Bab 4, Bab 5, Lampiran (termasuk referensi), PPT Sidang Skripsi, Working paper, Prosedur menjalankan program/alat sesuai arahan bapak dan program aplikasi juga sesuai arahan bapak.
+
+Tolong diperiksa semua filenya ya pak apakah semua filenya sudah sesuai, agar saat saya mengumpulkan semua file pada thesis app bapak hanya perlu melakukan approval.
+
+​Terima kasih banyak atas bimbingan dan waktu Bapak.
+
+​Hormat saya,
+Reihan Wilbert
